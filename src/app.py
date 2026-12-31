@@ -687,13 +687,33 @@ elif page == "Analytics":
     metrics_df = pd.DataFrame(METRICS_DATA)
     st.dataframe(metrics_df, width="stretch", hide_index=True)
 
-    st.markdown('<div class="sub-bar">Model Evaluation Metrics Comparison</div>', unsafe_allow_html=True)
-    chart_df = metrics_df.set_index("Model")
-    st.bar_chart(
-        chart_df,
-        color=["#243B2E", "#5C3D28", "#A67C52"],
-        width="stretch"
-    )
+    import io
+
+    fig, ax = plt.subplots(figsize=(8, 4))
+    fig.patch.set_facecolor("#FFFFFF")
+    ax.set_facecolor("#FFFFFF")
+    x = np.arange(len(metrics_df["Model"]))
+    width = 0.25
+
+    ax.bar(x - width, metrics_df["Accuracy"], width, label="Accuracy", color="#243B2E")
+    ax.bar(x, metrics_df["F1-Score (Macro)"], width, label="F1 (Macro)", color="#5C3D28")
+    ax.bar(x + width, metrics_df["F1-Score (Weighted)"], width, label="F1 (Weighted)", color="#A67C52")
+
+    ax.set_ylim(0, 1.05)
+    ax.set_xticks(x)
+    ax.set_xticklabels(metrics_df["Model"], color="#1C1917", fontweight="bold")
+    ax.set_ylabel("Score", color="#1C1917")
+    ax.set_title("Model Evaluation Metrics Comparison", color="#1B2D23", fontweight="bold")
+    ax.legend()
+    for spine in ["top", "right"]:
+        ax.spines[spine].set_visible(False)
+    plt.tight_layout()
+
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=150, bbox_inches="tight")
+    plt.close(fig)
+    buf.seek(0)
+    st.image(buf, width="stretch")
 
 # ==========================================
 # PAGE 5: ABOUT
