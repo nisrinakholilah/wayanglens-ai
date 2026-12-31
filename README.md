@@ -1,8 +1,28 @@
 # 🎭 WayangLens AI
+
 ### Deep Learning-Based Mahabharata Wayang Character Recognition for Interactive Learning
 
-> *Preserving heritage through vision and intelligence.*  
-> **Learn · Recognize · Preserve**
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://wayanglens-ai.streamlit.app/)
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat&logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-Deep%20Learning-FF6F00?style=flat&logo=tensorflow&logoColor=white)
+![Keras](https://img.shields.io/badge/Keras-API-D00000?style=flat&logo=keras&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?style=flat&logo=streamlit&logoColor=white)
+![Dataset](https://img.shields.io/badge/Kaggle-Wayang%20Kulit-20BEFF?style=flat&logo=kaggle&logoColor=white)
+
+<div align="center">
+
+![Validation Accuracy](https://img.shields.io/badge/Validation%20Accuracy-93.46%25-brightgreen?style=flat)
+![Models](https://img.shields.io/badge/Models-2-blue?style=flat)
+![Classes](https://img.shields.io/badge/Classes-22-purple?style=flat)
+![Dataset](https://img.shields.io/badge/Dataset-~6%2C575%20Images-blueviolet?style=flat)
+
+<br>
+
+### *Preserving heritage through vision and intelligence.*
+
+**Learn · Recognize · Preserve**
+
+</div>
 
 ---
 
@@ -259,7 +279,7 @@ wayanglens-ai/
 ---
 
 ## 👩‍💻 Contributors
-- **Nisrina Kholilah Nazihah** — Machine Learning & Web Application Developer
+- **Nisrina Kholilah Nazihah** - Machine Learning & Web Application Developer
   - NIM: 202510370110135
   - Institution: Universitas Muhammadiyah Malang
   - Course: Machine Learning (UAP)
