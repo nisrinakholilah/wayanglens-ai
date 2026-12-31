@@ -4,7 +4,7 @@ import random
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from PIL import Image
+from PIL import Image, ImageOps
 import streamlit as st
 import tensorflow as tf
 
@@ -280,7 +280,7 @@ st.markdown("""
 @st.cache_resource
 def load_class_names():
     if os.path.exists(CLASS_NAMES_PATH):
-        with open(CLASS_NAMES_PATH, "r") as f:
+        with open(CLASS_NAMES_PATH, "r", encoding="utf-8") as f:
             return json.load(f)
     return []
 
@@ -288,6 +288,17 @@ def load_class_names():
 def load_model_cached(model_filename):
     path = os.path.join(MODELS_DIR, model_filename)
     return tf.keras.models.load_model(path)
+
+@st.cache_data(show_spinner=False)
+def load_thumbnail(img_path: str, max_size=(400, 400)):
+    """Load & resize image safely with cache so gallery loads fast on Streamlit Cloud."""
+    try:
+        with Image.open(img_path) as img:
+            img = ImageOps.exif_transpose(img).convert("RGB")
+            img.thumbnail(max_size)
+            return img.copy()
+    except Exception:
+        return None
 
 def get_dataset_classes():
     if not os.path.exists(SAMPLES_DIR):
@@ -356,6 +367,7 @@ def show_prediction_result(preds, top_label, top_conf, model_label, class_names,
         ax.text(min(s + 1.5, 93), bar.get_y() + bar.get_height() / 2, f"{s:.1f}%", va="center", fontsize=9, color="#1C1917")
     plt.tight_layout()
     st.pyplot(fig)
+    plt.close(fig)
 
 # ==========================================
 # SIDEBAR NAVIGATION (NO RADIO BUTTONS)
@@ -384,7 +396,7 @@ with st.sidebar:
             label,
             key=f"nav_{key}",
             type="primary" if is_active else "secondary",
-            use_container_width=True
+            width="stretch"
         ):
             st.session_state["active_page"] = key
             st.rerun()
@@ -448,7 +460,7 @@ elif page == "Testing":
             "Select from Dataset",
             key="tab_btn_ds",
             type="primary" if st.session_state["testing_mode"] == "dataset" else "secondary",
-            use_container_width=True
+            width="stretch"
         ):
             st.session_state["testing_mode"] = "dataset"
             st.rerun()
@@ -457,7 +469,7 @@ elif page == "Testing":
             "Upload Your Own Image",
             key="tab_btn_up",
             type="primary" if st.session_state["testing_mode"] == "upload" else "secondary",
-            use_container_width=True
+            width="stretch"
         ):
             st.session_state["testing_mode"] = "upload"
             st.rerun()
@@ -481,10 +493,10 @@ elif page == "Testing":
 
                 st.markdown('<div class="sub-bar">Run Classification</div>', unsafe_allow_html=True)
                 p_col1, p_col2 = st.columns([1, 1.3], gap="large")
-                chosen_img = Image.open(chosen_path)
+                chosen_img = ImageOps.exif_transpose(Image.open(chosen_path)).convert("RGB")
 
                 with p_col1:
-                    st.image(chosen_img, caption=f"Selected: {chosen_cls.replace('_', ' ').title()}", use_container_width=True)
+                    st.image(chosen_img, caption=f"Selected: {chosen_cls.replace('_', ' ').title()}", width="stretch")
 
                 with p_col2:
                     selected_model = st.selectbox(
@@ -530,7 +542,7 @@ elif page == "Testing":
                             unsafe_allow_html=True
                         )
                     with top_bar_r:
-                        if st.button("Shuffle Again", use_container_width=True):
+                        if st.button("Shuffle Again", width="stretch"):
                             items = get_all_sample_images()
                             random.shuffle(items)
                             st.session_state["shuffled_samples"] = items
@@ -548,8 +560,12 @@ elif page == "Testing":
                     row_cols = st.columns(cols_per_row)
                     for col, (cls_name, img_path) in zip(row_cols, gallery_items[i:i + cols_per_row]):
                         with col:
-                            st.image(img_path, caption=cls_name.replace("_", " ").title(), use_container_width=True)
-                            if st.button("Select Photo", key=f"sel_{img_path}", use_container_width=True):
+                            thumb = load_thumbnail(img_path)
+                            if thumb is not None:
+                                st.image(thumb, caption=cls_name.replace("_", " ").title(), width="stretch")
+                            else:
+                                st.warning(f"Failed to load: {cls_name.replace('_', ' ').title()}")
+                            if st.button("Select Photo", key=f"sel_{img_path}", width="stretch"):
                                 st.session_state["chosen_sample"] = (cls_name, img_path)
                                 if "ds_result" in st.session_state:
                                     del st.session_state["ds_result"]
@@ -559,11 +575,11 @@ elif page == "Testing":
     else:
         uploaded = st.file_uploader("Upload a Wayang image (JPG, JPEG, PNG)", type=["jpg", "jpeg", "png"])
         if uploaded:
-            up_img = Image.open(uploaded)
+            up_img = ImageOps.exif_transpose(Image.open(uploaded)).convert("RGB")
             u_col1, u_col2 = st.columns([1, 1.3], gap="large")
 
             with u_col1:
-                st.image(up_img, caption="Uploaded Image", use_container_width=True)
+                st.image(up_img, caption="Uploaded Image", width="stretch")
 
             with u_col2:
                 selected_model_up = st.selectbox(
@@ -625,7 +641,9 @@ elif page == "Quiz":
 
         q_col1, q_col2 = st.columns([1, 1.2], gap="large")
         with q_col1:
-            st.image(q["img_path"], caption="Who is this Wayang character?", use_container_width=True)
+            q_thumb = load_thumbnail(q["img_path"], max_size=(600, 600))
+            if q_thumb is not None:
+                st.image(q_thumb, caption="Who is this Wayang character?", width="stretch")
         with q_col2:
             choice = st.radio(
                 "Choose your answer:",
@@ -667,7 +685,7 @@ elif page == "Analytics":
     }
 
     metrics_df = pd.DataFrame(METRICS_DATA)
-    st.dataframe(metrics_df, use_container_width=True, hide_index=True)
+    st.dataframe(metrics_df, width="stretch", hide_index=True)
 
     fig, ax = plt.subplots(figsize=(8, 4))
     fig.patch.set_facecolor("#FFFFFF")
@@ -689,6 +707,7 @@ elif page == "Analytics":
         ax.spines[spine].set_visible(False)
     plt.tight_layout()
     st.pyplot(fig)
+    plt.close(fig)
 
 # ==========================================
 # PAGE 5: ABOUT
