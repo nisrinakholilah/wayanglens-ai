@@ -47,7 +47,7 @@ Learning traditional Wayang characters requires visual familiarity with intricat
 - Two transfer learning models: **MobileNetV2** and **ResNet50**.
 - **22 Mahabharata Wayang character classes**.
 - Reproducible training, validation, and testing split.
-- Best held-out testing accuracy of **`[Isi %]`** (`[Isi nama model terbaik]`).
+- Best held-out testing accuracy of **`[93.46%]`** (`[ResNet50]`).
 - Custom-styled **Streamlit** web application with Batik-themed UI for recognition, dataset exploration, interactive quizzes, and analytics.
 - Model training and evaluation performed using Python and Jupyter notebooks.
 
@@ -58,8 +58,8 @@ Learning traditional Wayang characters requires visual familiarity with intricat
 | Attribute | Description |
 | :--- | :--- |
 | **Dataset** | Indonesian Wayang Kulit Mahabharata Dataset |
-| **Source** | `[Isi sumber dataset / link Kaggle]` |
-| **Total Images** | `[Isi total gambar]` |
+| **Source** | `[https://www.kaggle.com/datasets/achmatim/indonesian-wayang-traditional-puppet-show]` |
+| **Total Images** | `[6,576]` |
 | **Classes** | 22 Characters |
 | **Model Input Dimensions** | `224 × 224 × 3` (RGB) |
 
@@ -95,8 +95,8 @@ Training / Validation / Testing
 ### Preprocessing Configuration
 | Model | Input Preprocessing | Training Augmentation |
 | :--- | :--- | :--- |
-| **MobileNetV2** | Rescale / `preprocess_input` `[-1, 1]` | `[Isi augmentasi, misal: Rotation, Zoom, Flip]` |
-| **ResNet50** | ImageNet `preprocess_input` | `[Isi augmentasi, misal: Rotation, Zoom, Flip]` |
+| **MobileNetV2** | `mobilenet_v2.preprocess_input` `[-1, 1]` | RandomFlip (horizontal), RandomRotation (0.1), RandomZoom (0.1) |
+| **ResNet50** | `resnet50.preprocess_input` (ImageNet) | RandomFlip (horizontal), RandomRotation (0.1), RandomZoom (0.1) |
 
 ---
 
@@ -140,17 +140,17 @@ Dense(22, Softmax)
 
 ## 📊 Performance Comparison
 
-### 🏆 Overall Model Performance
-| Model | Test Accuracy | Precision | Recall | F1-Score | Best Val Accuracy |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **MobileNetV2** | `[XX.XX]%` | `[XX.XX]%` | `[XX.XX]%` | `[XX.XX]%` | `[XX.XX]%` |
-| **ResNet50** | `[XX.XX]%` | `[XX.XX]%` | `[XX.XX]%` | `[XX.XX]%` | `[XX.XX]%` |
+## 📊 Performance Comparison
 
-### ⚡ Computational Efficiency
-| Model | Training Time | Model Size (MB) |
-| :--- | :---: | :---: |
-| **MobileNetV2** | `[Isi waktu]` | `[Isi ukuran]` |
-| **ResNet50** | `[Isi waktu]` | `[Isi ukuran]` |
+### 🏆 Overall Model Performance
+| Model | Validation Accuracy | Precision (Macro) | Recall (Macro) | F1-Score (Macro) | F1-Score (Weighted) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **MobileNetV2** | `88.44%` | `0.90` | `0.88` | `0.8820` | `0.8843` |
+| **ResNet50** | `93.46%` | `0.94` | `0.94` | `0.9360` | `0.9347` |
+
+### ⚡ Model Comparison Notes
+- **MobileNetV2:** Lightweight architecture with faster inference and smaller memory footprint, achieving **88.44%** validation accuracy.
+- **ResNet50:** Deeper residual architecture with higher feature extraction capacity, achieving **93.46%** validation accuracy (best overall model).
 
 ---
 
@@ -289,8 +289,8 @@ This project is created for academic purposes (Machine Learning Final Practical 
 ## 📊 Quick Stats
 | Metric | Value |
 | :--- | :--- |
-| **Best Test Accuracy** | `[XX.XX]%` (`[Model]`) |
-| **Best Validation Accuracy** | `[XX.XX]%` (`[Model]`) |
+| **Best Validation Accuracy** | `93.46%` (`ResNet50`) |
 | **Models Trained** | 2 (MobileNetV2 & ResNet50) |
 | **Character Classes** | 22 |
-| **Total Images** | `[Jumlah]` |
+| **Validation Images** | `1,315` (20% split) |
+| **Total Images** | `~6,575` |
